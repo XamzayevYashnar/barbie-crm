@@ -1,0 +1,38 @@
+# Dependencies
+node_modules
+.pnpm-store
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Build outputs
+dist
+build
+coverage
+*.tsbuildinfo
+
+# Prisma generated client
+backend/src/generated
+
+# Local dev-only image uploads
+backend/.dev-uploads
+
+# Logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Playwright & Vitest
+test-results
+playwright-report
+blob-report
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea

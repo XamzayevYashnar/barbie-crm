@@ -1,0 +1,63 @@
+# Bella Style
+
+Online store for women's and girls' clothing with a customer website and an admin panel.
+
+- **Interface language:** Uzbek (Latin), structured via i18n files (`frontend/src/i18n/`) so Russian and English can be added later.
+- **Currency:** UZS (integer amounts, displayed as `250 000 so'm`).
+- **Time zone:** `Asia/Tashkent` (timestamps stored in UTC).
+- **Phone format:** `+998XXXXXXXXX`.
+- **Order number format:** `BS-000123`.
+
+## Architecture
+
+Monorepo managed with **pnpm workspaces**:
+
+- `/shared` — shared Zod schemas, TypeScript types, constants, and formatting helpers (`@bella/shared`)
+- `/backend` — Express 5, TypeScript (strict), Prisma 7 (`@prisma/adapter-pg`), PostgreSQL, Zod, Pino, Helmet, CORS, rate limiting, CSRF protection (`@bella/backend`)
+- `/frontend` — React 19, TypeScript (strict), Vite 8, React Router 7, Tailwind CSS 4, TanStack Query 5, Axios, React Hook Form + Zod (`@bella/frontend`)
+
+## Setup
+
+1. Install dependencies:
+   ```bash
+   pnpm install
+   ```
+2. Copy `.env.example` to `.env` and fill in your PostgreSQL connection strings (`DATABASE_URL`, `DIRECT_URL`, `TEST_DATABASE_URL`), `JWT_ACCESS_SECRET`, and initial `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+3. Build shared package and generate Prisma client:
+   ```bash
+   pnpm --filter @bella/shared build
+   pnpm db:generate
+   ```
+4. Apply database migrations and seed development data:
+   ```bash
+   pnpm db:migrate
+   pnpm db:seed
+   ```
+5. Run development servers (API on `:4000`, frontend on `:5173` with `/api` proxy):
+   ```bash
+   pnpm dev
+   ```
+
+## Commands
+
+| Command | Description |
+| --- | --- |
+| `pnpm dev` | Run backend and frontend in dev mode |
+| `pnpm build` | Build shared, backend, and frontend |
+| `pnpm typecheck` | Run TypeScript type checks across all packages |
+| `pnpm lint` | Run ESLint across the repository |
+| `pnpm format:check` | Check Prettier formatting |
+| `pnpm test` | Run Vitest unit & integration tests |
+| `pnpm db:generate` | Generate Prisma Client |
+| `pnpm db:migrate` | Run Prisma migrations in dev |
+| `pnpm db:migrate:deploy` | Apply migrations in production |
+| `pnpm db:seed` | Seed admin account (and demo catalog in non-production) |
+
+## Progress
+
+- [x] **Phase 1: Foundation** — Monorepo setup, full 21-table Prisma schema with PostgreSQL CHECK constraints and `order_number_seq`, dev seed script, shared Zod schemas & formatters, secure auth API (register, login, refresh rotation with reuse detection, CSRF protection, logout, forgot/reset password, `/me` & addresses, role-gated `/admin/dashboard`), design tokens, Uzbek i18n, reusable UI components (`Button`, `Input`, `Select`, `Badge`, `Modal`, `Drawer`, `Toast`, `ProductCard`, `Skeleton`, `Pagination`, `DataTable`), auth/profile/admin-guard pages. Verified via unit/integration tests and real Chrome at `360px` and `1440px`.
+- [ ] **Phase 2: Admin catalog**
+- [ ] **Phase 3: Storefront**
+- [ ] **Phase 4: Shopping**
+- [ ] **Phase 5: Management**
+- [ ] **Phase 6: Release**
