@@ -1,7 +1,8 @@
 import type { ApiSuccessResponse } from '@bella/shared';
 import { useQuery } from '@tanstack/react-query';
-import { Clock, FolderTree, Package, ShoppingBag, Users } from 'lucide-react';
-import { Skeleton } from '../components/ui';
+import { ArrowRight, Clock, FolderTree, Package, ShoppingBag, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Skeleton, buttonVariants } from '../components/ui';
 import { t } from '../i18n';
 import { api, getApiErrorMessage } from '../lib/api';
 
@@ -31,10 +32,21 @@ export function AdminHomePage() {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 space-y-6">
-      <div>
-        <h1 className="text-3xl font-semibold text-dark">{t.admin.title}</h1>
-        <p className="mt-1 text-sm text-gray-text">{t.admin.subtitle}</p>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-3xl font-semibold text-dark">{t.admin.title}</h1>
+          <p className="mt-1 text-sm text-gray-text">{t.admin.subtitle}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/admin/categories" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+            {t.admin.navCategories}
+          </Link>
+          <Link to="/admin/products" className={buttonVariants({ variant: 'primary', size: 'sm' })}>
+            {t.admin.navProducts}
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
 
       {query.isError ? (
@@ -45,7 +57,7 @@ export function AdminHomePage() {
           {getApiErrorMessage(query.error, t.common.unexpectedError)}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
           {stats.map((stat) => {
             const Icon = stat.icon;
             return (

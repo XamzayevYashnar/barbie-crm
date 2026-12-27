@@ -20,13 +20,12 @@ const imageUrlSchema = z
   .trim()
   .min(1)
   .max(500)
-  .refine(
-    (v) => v.startsWith('https://') || v.startsWith('http://') || v.startsWith('/api/v1/uploads/dev/'),
-    { message: "Rasm havolasi noto'g'ri" },
-  );
+  .refine((v) => v.startsWith('https://') || v.startsWith('http://'), {
+    message: "Rasm havolasi noto'g'ri",
+  });
 
 // --- Categories ---
-export const createCategorySchema = z.object({
+const categoryCoreSchema = z.object({
   name: z
     .string()
     .trim()
@@ -35,11 +34,16 @@ export const createCategorySchema = z.object({
   slug: slugSchema,
   imageUrl: imageUrlSchema.nullable().optional(),
   imageId: z.string().trim().max(255).nullable().optional(),
+  sortOrder: z.coerce.number().int().min(0).max(9999),
+  isActive: z.boolean(),
+});
+
+export const createCategorySchema = categoryCoreSchema.extend({
   sortOrder: z.coerce.number().int().min(0).max(9999).default(0),
   isActive: z.boolean().default(true),
 });
 
-export const updateCategorySchema = createCategorySchema.partial();
+export const updateCategorySchema = categoryCoreSchema.partial();
 
 export const adminCategoryQuerySchema = paginationQuerySchema.extend({
   search: z.string().trim().max(120).optional(),
@@ -106,7 +110,7 @@ export const sizeGuideSchema = z.object({
   rows: z.array(sizeGuideRowSchema).max(30),
 });
 
-const productBaseSchema = z.object({
+const productCoreSchema = z.object({
   name: z
     .string()
     .trim()
@@ -122,8 +126,14 @@ const productBaseSchema = z.object({
   discountPrice: z.union([z.coerce.number().int().min(0).max(1_000_000_000), z.null()]).optional(),
   categoryId: uuidSchema,
   audience: z.enum(AUDIENCES),
-  status: z.enum(PRODUCT_STATUSES).default('DRAFT'),
+  status: z.enum(PRODUCT_STATUSES),
   sizeGuide: sizeGuideSchema.nullable().optional(),
+  images: z.array(productImageInputSchema).max(20),
+  variants: z.array(productVariantInputSchema).max(100),
+});
+
+const productBaseSchema = productCoreSchema.extend({
+  status: z.enum(PRODUCT_STATUSES).default('DRAFT'),
   images: z.array(productImageInputSchema).max(20).default([]),
   variants: z.array(productVariantInputSchema).max(100).default([]),
 });
@@ -190,7 +200,7 @@ function validateProductBusinessRules(
 
 export const createProductSchema = productBaseSchema.superRefine(validateProductBusinessRules);
 
-export const updateProductSchema = productBaseSchema.partial().superRefine((data, ctx) => {
+export const updateProductSchema = productCoreSchema.partial().superRefine((data, ctx) => {
   validateProductBusinessRules(data, ctx);
 });
 
@@ -285,13 +295,13 @@ export interface AdminProductDetailDto {
 }
 
 export interface UploadSignatureResponse {
-  mode: 'cloudinary' | 'local';
   uploadUrl: string;
-  cloudName?: string;
-  apiKey?: string;
-  timestamp?: number;
-  folder?: string;
-  signature?: string;
+  cloudName: string;
+  apiKey: string;
+  timestamp: number;
+  folder: string;
+  allowedFormats: string;
+  signature: string;
 }
 
 export interface UploadedImageResponse {

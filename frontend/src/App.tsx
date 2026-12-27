@@ -2,11 +2,15 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
 import { ProtectedRoute } from './auth/ProtectedRoute';
+import { AdminLayout } from './components/admin/AdminLayout';
 import { ErrorBoundary } from './components/layout/ErrorBoundary';
 import { Layout } from './components/layout/Layout';
 import { ToastProvider } from './components/ui';
 import { queryClient } from './lib/queryClient';
 import { AdminHomePage } from './pages/AdminHomePage';
+import { AdminCategoriesPage } from './pages/admin/AdminCategoriesPage';
+import { AdminProductEditorPage } from './pages/admin/AdminProductEditorPage';
+import { AdminProductsPage } from './pages/admin/AdminProductsPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
@@ -41,10 +45,16 @@ export function App() {
                     path="/admin"
                     element={
                       <ProtectedRoute requiredRole="ADMIN">
-                        <AdminHomePage />
+                        <AdminLayout />
                       </ProtectedRoute>
                     }
-                  />
+                  >
+                    <Route index element={<AdminHomePage />} />
+                    <Route path="categories" element={<AdminCategoriesPage />} />
+                    <Route path="products" element={<AdminProductsPage />} />
+                    <Route path="products/new" element={<AdminProductEditorPage />} />
+                    <Route path="products/:id" element={<AdminProductEditorPage />} />
+                  </Route>
                   <Route path="*" element={<NotFoundPage />} />
                 </Route>
               </Routes>

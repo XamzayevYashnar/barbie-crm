@@ -1,6 +1,8 @@
+import { STORE_NAME } from '@bella/shared';
+
 export const uz = {
   brand: {
-    name: 'Bella Style',
+    name: STORE_NAME,
     tagline: 'Ayollar va qizlar uchun nafis kiyimlar',
   },
   nav: {
@@ -45,7 +47,7 @@ export const uz = {
     ctaSecondary: 'Hisobga kirish',
     ctaProfile: 'Shaxsiy kabinet',
     ctaAdmin: 'Admin panel',
-    featuresTitle: 'Nima uchun Bella Style?',
+    featuresTitle: `Nima uchun ${STORE_NAME}?`,
     feature1Title: 'Sifatli matolar',
     feature1Desc: "Tabiiy paxta, zig'ir va nafis atlasdan tikilgan kiyimlar.",
     feature2Title: 'Tez yetkazib berish',
@@ -173,6 +175,9 @@ export const uz = {
       deleteConfirmTitle: "Kategoriyani o'chirish",
       deleteConfirmDesc:
         '"{name}" kategoriyasini o‘chirishni tasdiqlaysizmi? Bu amalni ortga qaytarib bo‘lmaydi.',
+      hasProductsWarning:
+        "Bu kategoriyada {count} ta mahsulot bor. O'chirishdan oldin ularni boshqa kategoriyaga o'tkazing.",
+      noCategoryOption: 'Kategoriya tanlang',
     },
     productsPage: {
       title: 'Mahsulotlar',
@@ -254,6 +259,10 @@ export const uz = {
       createdToast: 'Mahsulot saqlandi',
       updatedToast: 'Mahsulot yangilandi',
       uploadErrorToast: 'Rasm yuklashda xatolik yuz berdi',
+      noImagesYet: "Hozircha rasmlar yuklanmagan. JPG, PNG yoki WebP formatda (5 MB gacha) yuklang.",
+      removeImage: "Rasmni o'chirish",
+      colorHexLabel: 'Rang kodi',
+      removeSizeRow: "Qatorni o'chirish",
       inOrdersNote:
         "Bu mahsulot buyurtmalarda mavjud. O'chirilgan variantlar ma'lumot saqlanishi uchun arxivga o'tkaziladi.",
     },
@@ -265,7 +274,7 @@ export const uz = {
     goHome: 'Bosh sahifaga qaytish',
   },
   footer: {
-    rights: '© {year} Bella Style. Barcha huquqlar himoyalangan.',
+    rights: `© {year} ${STORE_NAME}. Barcha huquqlar himoyalangan.`,
     note: "Ayollar va qizlar kiyimlari onlayn do'koni — Toshkent, O'zbekiston.",
   },
 } as const;

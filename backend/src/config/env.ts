@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { STORE_NAME } from '@bella/shared';
 import dotenv from 'dotenv';
 import { z } from 'zod';
 
@@ -41,7 +42,7 @@ const envSchema = z
       .string()
       .optional()
       .transform((v) => (v && v.trim().length > 0 ? v.trim() : undefined)),
-    EMAIL_FROM: z.string().default('Bella Style <no-reply@bellastyle.uz>'),
+    EMAIL_FROM: z.string().default(`${STORE_NAME} <no-reply@bellastyle.uz>`),
     CLOUDINARY_CLOUD_NAME: z.string().optional(),
     CLOUDINARY_API_KEY: z.string().optional(),
     CLOUDINARY_API_SECRET: z.string().optional(),

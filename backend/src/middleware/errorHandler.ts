@@ -1,5 +1,4 @@
 import { Prisma } from '../generated/prisma/client.js';
-import multer from 'multer';
 import type { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
 import { env } from '../config/env.js';
@@ -51,20 +50,6 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
       });
       return;
     }
-  }
-
-  if (err instanceof multer.MulterError) {
-    const message =
-      err.code === 'LIMIT_FILE_SIZE'
-        ? "Rasm hajmi 5 MB dan oshmasligi kerak"
-        : "Faylni yuklashda xatolik yuz berdi";
-    res.status(400).json({
-      error: {
-        code: 'UPLOAD_ERROR',
-        message,
-      },
-    });
-    return;
   }
 
   // Handle malformed JSON bodies from express.json()

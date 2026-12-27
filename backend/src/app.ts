@@ -11,7 +11,6 @@ import { adminRouter } from './modules/admin/routes.js';
 import { authRouter } from './modules/auth/routes.js';
 import { healthRouter } from './modules/health/routes.js';
 import { meRouter } from './modules/me/routes.js';
-import { publicDevUploadsRouter } from './modules/uploads/routes.js';
 
 export function createApp() {
   const app = express();
@@ -54,7 +53,6 @@ export function createApp() {
   apiV1.use('/health', healthRouter);
   apiV1.use('/auth', authRouter);
   apiV1.use('/me', meRouter);
-  apiV1.use('/uploads', publicDevUploadsRouter);
   apiV1.use('/admin', adminRouter);
 
   app.use('/api/v1', apiV1);

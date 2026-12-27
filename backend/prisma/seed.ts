@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import bcrypt from 'bcryptjs';
+import { STORE_NAME } from '@bella/shared';
 import { PrismaPg } from '@prisma/adapter-pg';
 import pg from 'pg';
 import { PrismaClient, type Audience, type ProductStatus } from '../src/generated/prisma/client.js';
@@ -411,7 +412,7 @@ async function main() {
     update: {},
     create: {
       id: 'default',
-      storeName: 'Bella Style',
+      storeName: STORE_NAME,
       phone: '+998901234567',
       email: 'info@bellastyle.uz',
       address: "Toshkent sh., Amir Temur ko'chasi, 15",
@@ -442,7 +443,7 @@ async function main() {
   // 2. First admin from environment variables (safe in any environment)
   const adminEmail = (process.env.ADMIN_EMAIL ?? 'admin@bellastyle.uz').trim().toLowerCase();
   const adminPassword = process.env.ADMIN_PASSWORD ?? 'ChangeMe123!';
-  const adminName = process.env.ADMIN_NAME ?? 'Bella Style Admin';
+  const adminName = process.env.ADMIN_NAME ?? `${STORE_NAME} Admin`;
   const adminPhone = process.env.ADMIN_PHONE ?? '+998900000001';
   const adminHash = await bcrypt.hash(adminPassword, 12);
 

@@ -1,7 +1,7 @@
 export { Button, buttonVariants, type ButtonProps } from './Button';
 export { Input, type InputProps } from './Input';
 export { Select, type SelectProps, type SelectOption } from './Select';
-export { Badge, type BadgeProps } from './Badge';
+export { Badge, type BadgeProps, type BadgeVariant } from './Badge';
 export { Modal, type ModalProps } from './Modal';
 export { Drawer, type DrawerProps } from './Drawer';
 export { ToastProvider, useToast } from './Toast';

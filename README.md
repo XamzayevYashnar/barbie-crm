@@ -22,7 +22,7 @@ Monorepo managed with **pnpm workspaces**:
    ```bash
    pnpm install
    ```
-2. Copy `.env.example` to `.env` and fill in your PostgreSQL connection strings (`DATABASE_URL`, `DIRECT_URL`, `TEST_DATABASE_URL`), `JWT_ACCESS_SECRET`, and initial `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+2. Copy `.env.example` to `.env` and fill in your PostgreSQL connection strings (`DATABASE_URL`, `DIRECT_URL`, `TEST_DATABASE_URL`), `JWT_ACCESS_SECRET`, `CLOUDINARY_*` (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`), and initial `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
 3. Build shared package and generate Prisma client:
    ```bash
    pnpm --filter @bella/shared build
@@ -56,7 +56,7 @@ Monorepo managed with **pnpm workspaces**:
 ## Progress
 
 - [x] **Phase 1: Foundation** — Monorepo setup, full 21-table Prisma schema with PostgreSQL CHECK constraints and `order_number_seq`, dev seed script, shared Zod schemas & formatters, secure auth API (register, login, refresh rotation with reuse detection, CSRF protection, logout, forgot/reset password, `/me` & addresses, role-gated `/admin/dashboard`), design tokens, Uzbek i18n, reusable UI components (`Button`, `Input`, `Select`, `Badge`, `Modal`, `Drawer`, `Toast`, `ProductCard`, `Skeleton`, `Pagination`, `DataTable`), auth/profile/admin-guard pages. Verified via unit/integration tests and real Chrome at `360px` and `1440px`.
-- [ ] **Phase 2: Admin catalog**
+- [x] **Phase 2: Admin catalog** — Responsive admin layout (`/admin`, `/admin/categories`, `/admin/products`), category CRUD with product-count delete protection, product CRUD with archive/duplicate, drag-to-reorder & main/color-linked product images via Cloudinary signed uploads, color × size variant matrix builder with SKU & stock tracking, optional size guide (cm), and centralized `STORE_NAME` config. Verified via integration/unit tests, real Cloudinary image upload, and real Chrome at `360px` and `1440px`.
 - [ ] **Phase 3: Storefront**
 - [ ] **Phase 4: Shopping**
 - [ ] **Phase 5: Management**

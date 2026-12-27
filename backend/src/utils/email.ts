@@ -1,3 +1,4 @@
+import { STORE_NAME } from '@bella/shared';
 import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
 
@@ -53,12 +54,12 @@ export function buildPasswordResetEmail(resetUrl: string, recipientName: string)
   text: string;
 } {
   const safeName = recipientName.replace(/[<>&"']/g, '');
-  const subject = 'Parolni tiklash — Bella Style';
+  const subject = `Parolni tiklash — ${STORE_NAME}`;
   const text = `Salom, ${safeName}!\n\nParolni tiklash uchun quyidagi havolaga o'ting (30 daqiqa amal qiladi):\n${resetUrl}\n\nAgar siz bu so'rovni yubormagan bo'lsangiz, xatga e'tibor bermang.`;
   const html = `
     <div style="font-family: Inter, Arial, sans-serif; color: #292329; background: #FFF9F5; padding: 24px;">
       <div style="max-width: 480px; margin: 0 auto; background: #FFFFFF; border-radius: 16px; padding: 32px; border: 1px solid #FCE4EC;">
-        <h1 style="font-family: Georgia, serif; font-size: 24px; margin: 0 0 16px;">Bella Style</h1>
+        <h1 style="font-family: Georgia, serif; font-size: 24px; margin: 0 0 16px;">${STORE_NAME}</h1>
         <p style="margin: 0 0 16px;">Salom, ${safeName}!</p>
         <p style="margin: 0 0 24px; color: #6B666B; line-height: 1.5;">
           Parolni tiklash uchun quyidagi tugmani bosing. Havola 30 daqiqa davomida amal qiladi va faqat bir marta ishlatiladi.

@@ -223,6 +223,13 @@ export async function createAdminProduct(
   input: CreateProductInput,
   actorId: string,
 ): Promise<AdminProductDetailDto> {
+  if (input.status === 'PUBLISHED' && input.variants.filter((v) => !v.isArchived).length === 0) {
+    throw Errors.badRequest(
+      'NO_ACTIVE_VARIANTS',
+      "Mahsulotni nashr qilish uchun kamida 1 ta faol variant bo'lishi kerak",
+    );
+  }
+
   const [category, existingSlug] = await Promise.all([
     prisma.category.findUnique({ where: { id: input.categoryId }, select: { id: true } }),
     prisma.product.findUnique({ where: { slug: input.slug }, select: { id: true } }),
@@ -318,6 +325,18 @@ export async function updateAdminProduct(
     );
   }
 
+  const nextStatus = input.status ?? current.status;
+  const activeVariantsCount =
+    input.variants !== undefined
+      ? input.variants.filter((v) => !v.isArchived).length
+      : current.variants.filter((v) => !v.isArchived).length;
+  if (nextStatus === 'PUBLISHED' && activeVariantsCount === 0) {
+    throw Errors.badRequest(
+      'NO_ACTIVE_VARIANTS',
+      "Mahsulotni nashr qilish uchun kamida 1 ta faol variant bo'lishi kerak",
+    );
+  }
+
   if (input.slug && input.slug !== current.slug) {
     const slugConflict = await prisma.product.findUnique({
       where: { slug: input.slug },
@@ -389,19 +408,36 @@ export async function updateAdminProduct(
         }
       }
 
-      // Check SKU conflicts against other products/variants not being replaced
-      for (const v of input.variants) {
+      // Check SKU conflicts against other products or retained omitted variants
+      const incomingIdList = [...incomingIds];
+      const skus = input.variants.map((v) => v.sku);
+      if (skus.length > 0) {
         const conflict = await tx.productVariant.findFirst({
           where: {
-            sku: v.sku,
-            ...(v.id ? { id: { not: v.id } } : {}),
+            sku: { in: skus },
+            ...(incomingIdList.length > 0 ? { id: { notIn: incomingIdList } } : {}),
           },
-          select: { id: true, productId: true },
+          select: { sku: true },
         });
         if (conflict) {
-          throw Errors.conflict('SKU_EXISTS', `Bu SKU allaqachon mavjud: ${v.sku}`);
+          throw Errors.conflict('SKU_EXISTS', `Bu SKU allaqachon mavjud: ${conflict.sku}`);
         }
+      }
 
+      // Avoid transient unique collision when swapping SKUs across existing variants
+      for (const v of input.variants) {
+        if (v.id && existingById.has(v.id)) {
+          const prev = existingById.get(v.id)!;
+          if (prev.sku !== v.sku) {
+            await tx.productVariant.update({
+              where: { id: v.id },
+              data: { sku: `__TMP_${v.id}` },
+            });
+          }
+        }
+      }
+
+      for (const v of input.variants) {
         if (v.id && existingById.has(v.id)) {
           const prev = existingById.get(v.id)!;
           await tx.productVariant.update({
@@ -508,7 +544,7 @@ export async function duplicateAdminProduct(id: string): Promise<AdminProductDet
 
   const copy = await prisma.product.create({
     data: {
-      name: `${source.name} (nusxa)`,
+      name: `${source.name.slice(0, 192)} (nusxa)`,
       slug: newSlug,
       description: source.description,
       price: source.price,
