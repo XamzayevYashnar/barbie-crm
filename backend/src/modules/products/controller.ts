@@ -1,7 +1,8 @@
-import type { PublicProductsQuery, PublicReviewsQuery } from '@bella/shared';
+import type { CreateReviewInput, PublicProductsQuery, PublicReviewsQuery } from '@bella/shared';
 import type { Request, Response } from 'express';
 import { sendSuccess } from '../../utils/response.js';
 import {
+  createProductReview,
   getHomeProducts,
   getPublicProductBySlug,
   listPublicProductReviews,
@@ -28,4 +29,10 @@ export async function listPublicProductReviewsController(req: Request, res: Resp
   const { id } = req.validatedParams as { id: string };
   const result = await listPublicProductReviews(id, req.validatedQuery as PublicReviewsQuery);
   sendSuccess(res, result.data, 200, result.meta);
+}
+
+export async function createProductReviewController(req: Request, res: Response): Promise<void> {
+  const { id } = req.validatedParams as { id: string };
+  const review = await createProductReview(req.user!.id, id, req.body as CreateReviewInput);
+  sendSuccess(res, review, 201);
 }

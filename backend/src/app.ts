@@ -9,12 +9,15 @@ import { generalLimiter } from './middleware/rateLimit.js';
 import { requestLogger } from './middleware/requestLogger.js';
 import { adminRouter } from './modules/admin/routes.js';
 import { authRouter } from './modules/auth/routes.js';
+import { cartRouter } from './modules/cart/routes.js';
 import { categoriesRouter } from './modules/categories/routes.js';
 import { healthRouter } from './modules/health/routes.js';
 import { meRouter } from './modules/me/routes.js';
 import { newsletterRouter } from './modules/newsletter/routes.js';
+import { ordersRouter } from './modules/orders/routes.js';
 import { productsRouter } from './modules/products/routes.js';
 import { settingsRouter } from './modules/settings/routes.js';
+import { wishlistRouter } from './modules/wishlist/routes.js';
 
 export function createApp() {
   const app = express();
@@ -59,6 +62,9 @@ export function createApp() {
   apiV1.use('/me', meRouter);
   apiV1.use('/categories', categoriesRouter);
   apiV1.use('/products', productsRouter);
+  apiV1.use('/cart', cartRouter);
+  apiV1.use('/wishlist', wishlistRouter);
+  apiV1.use('/orders', ordersRouter);
   apiV1.use('/settings', settingsRouter);
   apiV1.use('/newsletter', newsletterRouter);
   apiV1.use('/admin', adminRouter);

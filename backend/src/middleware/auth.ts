@@ -61,6 +61,32 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
   next();
 }
 
+export async function optionalAuth(req: Request, _res: Response, next: NextFunction): Promise<void> {
+  const header = req.headers.authorization;
+  if (!header || !header.startsWith('Bearer ')) {
+    next();
+    return;
+  }
+  const token = header.slice('Bearer '.length).trim();
+  if (!token) {
+    next();
+    return;
+  }
+  try {
+    const payload = verifyAccessToken(token);
+    const user = await prisma.user.findUnique({
+      where: { id: payload.sub },
+      select: { id: true, email: true, fullName: true, role: true, isBlocked: true },
+    });
+    if (user && !user.isBlocked) {
+      req.user = user;
+    }
+  } catch {
+    // Ignore invalid/expired token for optional auth routes
+  }
+  next();
+}
+
 export function requireRole(...roles: UserRole[]) {
   return (req: Request, _res: Response, next: NextFunction): void => {
     if (!req.user) {

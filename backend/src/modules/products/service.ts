@@ -1,5 +1,7 @@
 import type {
   ColorFacetDto,
+  CreatedReviewDto,
+  CreateReviewInput,
   HomeProductsDto,
   ProductCardDto,
   PublicProductDetailDto,
@@ -512,5 +514,74 @@ export async function listPublicProductReviews(
       },
     },
     meta: { page: query.page, limit: query.limit, total },
+  };
+}
+
+export async function createProductReview(
+  userId: string,
+  productId: string,
+  input: CreateReviewInput,
+): Promise<CreatedReviewDto> {
+  const product = await prisma.product.findFirst({
+    where: {
+      id: productId,
+      status: 'PUBLISHED',
+      category: { isActive: true },
+    },
+    select: { id: true },
+  });
+
+  if (!product) {
+    throw new AppError(404, 'PRODUCT_NOT_FOUND', 'Mahsulot topilmadi');
+  }
+
+  const deliveredOrder = await prisma.orderItem.findFirst({
+    where: {
+      productId,
+      order: {
+        userId,
+        status: 'DELIVERED',
+      },
+    },
+    select: { id: true },
+  });
+
+  if (!deliveredOrder) {
+    throw new AppError(
+      403,
+      'REVIEW_REQUIRES_DELIVERY',
+      'Fikr qoldirish uchun ushbu mahsulot sizga yetkazib berilgan bo‘lishi kerak',
+    );
+  }
+
+  const existing = await prisma.review.findUnique({
+    where: { userId_productId: { userId, productId } },
+    select: { id: true },
+  });
+  if (existing) {
+    throw new AppError(
+      409,
+      'REVIEW_ALREADY_EXISTS',
+      'Siz ushbu mahsulotga allaqachon fikr qoldirgansiz',
+    );
+  }
+
+  const created = await prisma.review.create({
+    data: {
+      userId,
+      productId,
+      rating: input.rating,
+      comment: input.comment,
+      status: 'PENDING',
+    },
+  });
+
+  return {
+    id: created.id,
+    productId: created.productId,
+    rating: created.rating,
+    comment: created.comment,
+    status: created.status,
+    createdAt: created.createdAt.toISOString(),
   };
 }

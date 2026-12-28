@@ -39,3 +39,27 @@ export const newsletterLimiter = makeLimiter(
   10,
   "Obuna so'rovlari juda ko'p. Birozdan so'ng urinib ko'ring",
 );
+
+export const quoteLimiter = makeLimiter(
+  15 * 60 * 1000,
+  60,
+  "Hisob-kitob so'rovlari juda ko'p. Biroz kutib urinib ko'ring",
+);
+
+export const orderLimiter = makeLimiter(
+  15 * 60 * 1000,
+  20,
+  "Buyurtma so'rovlari juda ko'p. Biroz kutib urinib ko'ring",
+);
+
+export const receiptLimiter = makeLimiter(
+  15 * 60 * 1000,
+  20,
+  "Chek yuklash so'rovlari juda ko'p. Biroz kutib urinib ko'ring",
+);
+
+export const reviewLimiter = makeLimiter(
+  15 * 60 * 1000,
+  10,
+  "Fikr yuborish so'rovlari juda ko'p. Biroz kutib urinib ko'ring",
+);

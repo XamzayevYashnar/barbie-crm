@@ -1,6 +1,10 @@
+import { createReviewSchema } from '@bella/shared';
 import { Router } from 'express';
-import { validateParams, validateQuery } from '../../middleware/validate.js';
+import { requireAuth, requireRole } from '../../middleware/auth.js';
+import { reviewLimiter } from '../../middleware/rateLimit.js';
+import { validateBody, validateParams, validateQuery } from '../../middleware/validate.js';
 import {
+  createProductReviewController,
   getHomeProductsController,
   getPublicProductController,
   listPublicProductReviewsController,
@@ -22,5 +26,14 @@ productsRouter.get(
   validateParams(productIdParamSchema),
   validateQuery(publicReviewsQuerySchema),
   listPublicProductReviewsController,
+);
+productsRouter.post(
+  '/:id/reviews',
+  requireAuth,
+  requireRole('CUSTOMER'),
+  reviewLimiter,
+  validateParams(productIdParamSchema),
+  validateBody(createReviewSchema),
+  createProductReviewController,
 );
 productsRouter.get('/:slug', validateParams(productSlugParamSchema), getPublicProductController);
