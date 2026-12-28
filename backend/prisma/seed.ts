@@ -404,7 +404,7 @@ const PRODUCT_DEFS: SeedProductDef[] = [
 ];
 
 async function main() {
-  console.log('Seeding Bella Style database...');
+  console.log('Seeding Barbie Shop database...');
 
   // 1. Store settings (always ensured)
   await prisma.storeSettings.upsert({
@@ -414,12 +414,12 @@ async function main() {
       id: 'default',
       storeName: STORE_NAME,
       phone: '+998901234567',
-      email: 'info@bellastyle.uz',
+      email: 'info@barbieshop.uz',
       address: "Toshkent sh., Amir Temur ko'chasi, 15",
       workingHours: 'Har kuni 09:00 – 21:00',
       socialLinks: {
-        instagram: 'https://instagram.com/bellastyle.uz',
-        telegram: 'https://t.me/bellastyle_uz',
+        instagram: 'https://instagram.com/barbieshop.uz',
+        telegram: 'https://t.me/barbieshop_uz',
       },
       deliveryFee: 30000,
       freeDeliveryThreshold: 500000,
@@ -427,7 +427,7 @@ async function main() {
       bankTransferDetails: {
         bankName: 'Kapitalbank',
         cardNumber: '8600 0000 0000 0000',
-        holderName: 'BELLA STYLE MCHJ',
+        holderName: 'BARBIE SHOP MCHJ',
         note: "To'lov chekini yuklaganingizdan so'ng buyurtma tasdiqlanadi.",
       },
       heroBanner: {
@@ -441,7 +441,7 @@ async function main() {
   });
 
   // 2. First admin from environment variables (safe in any environment)
-  const adminEmail = (process.env.ADMIN_EMAIL ?? 'admin@bellastyle.uz').trim().toLowerCase();
+  const adminEmail = (process.env.ADMIN_EMAIL ?? 'admin@barbieshop.uz').trim().toLowerCase();
   const adminPassword = process.env.ADMIN_PASSWORD ?? 'ChangeMe123!';
   const adminName = process.env.ADMIN_NAME ?? `${STORE_NAME} Admin`;
   const adminPhone = process.env.ADMIN_PHONE ?? '+998900000001';

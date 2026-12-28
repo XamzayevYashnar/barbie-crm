@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { LogOut, Menu, ShieldCheck, User } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { LogOut, Menu, Search, ShieldCheck, User } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { t } from '../../i18n';
@@ -9,6 +9,7 @@ import { Button, buttonVariants, Drawer, useToast } from '../ui';
 export function Header() {
   const { user, isAdmin, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchValue, setSearchValue] = useState('');
   const navigate = useNavigate();
   const toast = useToast();
 
@@ -19,18 +20,31 @@ export function Header() {
     navigate('/');
   };
 
+  const handleSearch = (e: FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchValue.trim();
+    setMenuOpen(false);
+    if (trimmed) {
+      navigate(`/shop?search=${encodeURIComponent(trimmed)}`);
+    } else {
+      navigate('/shop');
+    }
+  };
+
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      'text-sm font-medium transition-colors hover:text-dark',
-      isActive ? 'text-dark underline underline-offset-4 decoration-soft-pink decoration-2' : 'text-gray-text',
+      'text-sm font-medium transition-colors hover:text-dark whitespace-nowrap',
+      isActive
+        ? 'text-dark underline underline-offset-4 decoration-soft-pink decoration-2'
+        : 'text-gray-text',
     );
 
   return (
     <header className="sticky top-0 z-40 border-b border-light-pink bg-surface/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link
           to="/"
-          className="font-heading text-xl font-semibold tracking-tight text-dark whitespace-nowrap"
+          className="font-heading text-xl font-semibold tracking-tight text-dark whitespace-nowrap shrink-0"
         >
           {t.brand.name}
         </Link>
@@ -39,6 +53,9 @@ export function Header() {
         <nav aria-label="Asosiy menyu" className="hidden md:flex items-center gap-6">
           <NavLink to="/" end className={navLinkClass}>
             {t.nav.home}
+          </NavLink>
+          <NavLink to="/shop" className={navLinkClass}>
+            {t.nav.shop}
           </NavLink>
           {user && (
             <NavLink to="/profile" className={navLinkClass}>
@@ -52,12 +69,32 @@ export function Header() {
           )}
         </nav>
 
-        <div className="hidden md:flex items-center gap-2.5">
+        {/* Desktop search */}
+        <form
+          onSubmit={handleSearch}
+          role="search"
+          className="hidden lg:flex items-center relative w-64 shrink-0"
+        >
+          <Search
+            className="pointer-events-none absolute left-3 h-4 w-4 text-gray-border"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={searchValue}
+            onChange={(e) => setSearchValue(e.target.value)}
+            placeholder={t.shop.searchPlaceholder}
+            aria-label={t.shop.searchPlaceholder}
+            className="h-9 w-full rounded-full border border-light-pink bg-cream/70 pl-9 pr-3 text-sm text-dark placeholder:text-gray-text focus:border-soft-pink focus:bg-surface focus:outline-none transition-colors"
+          />
+        </form>
+
+        <div className="hidden md:flex items-center gap-2 shrink-0">
           {user ? (
             <>
               <Link to="/profile" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
                 <User className="h-4 w-4" aria-hidden="true" />
-                <span className="max-w-[140px] truncate">{user.fullName}</span>
+                <span className="max-w-[120px] truncate">{user.fullName}</span>
               </Link>
               <Button variant="outline" size="sm" onClick={handleLogout}>
                 <LogOut className="h-4 w-4" aria-hidden="true" />
@@ -76,19 +113,43 @@ export function Header() {
           )}
         </div>
 
-        {/* Mobile menu button */}
-        <button
-          type="button"
-          onClick={() => setMenuOpen(true)}
-          aria-label={t.nav.menu}
-          className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-[10px] text-dark hover:bg-light-pink transition-colors cursor-pointer"
-        >
-          <Menu className="h-5 w-5" aria-hidden="true" />
-        </button>
+        {/* Mobile actions */}
+        <div className="flex md:hidden items-center gap-1 shrink-0">
+          <Link
+            to="/shop"
+            aria-label={t.shop.searchPlaceholder}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] text-dark hover:bg-light-pink transition-colors"
+          >
+            <Search className="h-5 w-5" aria-hidden="true" />
+          </Link>
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label={t.nav.menu}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] text-dark hover:bg-light-pink transition-colors cursor-pointer"
+          >
+            <Menu className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       {/* Mobile drawer */}
       <Drawer isOpen={menuOpen} onClose={() => setMenuOpen(false)} title={t.brand.name}>
+        <form onSubmit={handleSearch} role="search" className="mb-4 relative">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-border"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={searchValue}
+            onChange={(e) => setSearchValue(e.target.value)}
+            placeholder={t.shop.searchPlaceholder}
+            aria-label={t.shop.searchPlaceholder}
+            className="h-11 w-full rounded-[12px] border border-gray-border/50 bg-cream/60 pl-9 pr-3 text-sm text-dark placeholder:text-gray-text focus:border-dark focus:bg-surface focus:outline-none"
+          />
+        </form>
+
         <nav className="flex flex-col gap-1.5" aria-label="Mobil menyu">
           <Link
             to="/"
@@ -96,6 +157,13 @@ export function Header() {
             className="rounded-[12px] px-3.5 py-2.5 text-sm font-medium text-dark hover:bg-light-pink/70"
           >
             {t.nav.home}
+          </Link>
+          <Link
+            to="/shop"
+            onClick={() => setMenuOpen(false)}
+            className="rounded-[12px] px-3.5 py-2.5 text-sm font-medium text-dark hover:bg-light-pink/70"
+          >
+            {t.nav.shop}
           </Link>
 
           {user ? (

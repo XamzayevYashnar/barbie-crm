@@ -462,7 +462,7 @@ model NewsletterSubscriber {
 
 model StoreSettings {
   id                    String   @id @default("default") @db.VarChar(32)
-  storeName             String   @default("Bella Style") @map("store_name") @db.VarChar(120)
+  storeName             String   @default("Barbie Shop") @map("store_name") @db.VarChar(120)
   logoUrl               String?  @map("logo_url") @db.VarChar(500)
   phone                 String?  @db.VarChar(30)
   email                 String?  @db.VarChar(255)

@@ -15,9 +15,11 @@ import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { ProductPage } from './pages/ProductPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
+import { ShopPage } from './pages/ShopPage';
 
 export function App() {
   return (
@@ -29,6 +31,8 @@ export function App() {
               <Routes>
                 <Route element={<Layout />}>
                   <Route index element={<HomePage />} />
+                  <Route path="/shop" element={<ShopPage />} />
+                  <Route path="/products/:slug" element={<ProductPage />} />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />
                   <Route path="/forgot-password" element={<ForgotPasswordPage />} />

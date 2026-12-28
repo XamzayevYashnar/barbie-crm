@@ -33,3 +33,9 @@ export const passwordResetLimiter = makeLimiter(
   5,
   "Parolni tiklash so'rovlari juda ko'p. Keyinroq urinib ko'ring",
 );
+
+export const newsletterLimiter = makeLimiter(
+  15 * 60 * 1000,
+  10,
+  "Obuna so'rovlari juda ko'p. Birozdan so'ng urinib ko'ring",
+);

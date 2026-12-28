@@ -6,7 +6,7 @@ import { logger } from './config/logger.js';
 const app = createApp();
 
 const server = app.listen(env.PORT, () => {
-  logger.info({ port: env.PORT, env: env.NODE_ENV }, 'Bella Style API server started');
+  logger.info({ port: env.PORT, env: env.NODE_ENV }, 'Barbie Shop API server started');
 });
 
 async function shutdown(signal: string) {

@@ -1,4 +1,4 @@
-# Bella Style
+# Barbie Shop
 
 Online store for women's and girls' clothing with a customer website and an admin panel.
 
@@ -57,7 +57,7 @@ Monorepo managed with **pnpm workspaces**:
 
 - [x] **Phase 1: Foundation** — Monorepo setup, full 21-table Prisma schema with PostgreSQL CHECK constraints and `order_number_seq`, dev seed script, shared Zod schemas & formatters, secure auth API (register, login, refresh rotation with reuse detection, CSRF protection, logout, forgot/reset password, `/me` & addresses, role-gated `/admin/dashboard`), design tokens, Uzbek i18n, reusable UI components (`Button`, `Input`, `Select`, `Badge`, `Modal`, `Drawer`, `Toast`, `ProductCard`, `Skeleton`, `Pagination`, `DataTable`), auth/profile/admin-guard pages. Verified via unit/integration tests and real Chrome at `360px` and `1440px`.
 - [x] **Phase 2: Admin catalog** — Responsive admin layout (`/admin`, `/admin/categories`, `/admin/products`), category CRUD with product-count delete protection, product CRUD with archive/duplicate, drag-to-reorder & main/color-linked product images via Cloudinary signed uploads, color × size variant matrix builder with SKU & stock tracking, optional size guide (cm), and centralized `STORE_NAME` config. Verified via integration/unit tests, real Cloudinary image upload, and real Chrome at `360px` and `1440px`.
-- [ ] **Phase 3: Storefront**
+- [x] **Phase 3: Storefront** — Public catalog APIs (`GET /categories`, `GET /products`, `GET /products/home`, `GET /products/:slug`, `GET /products/:id/reviews`, `GET /settings`, `POST /newsletter`), effective-price filtering/sorting (`COALESCE(discount_price, price)`), same-variant size/color/stock matching, Home page (admin-editable hero banner, categories, New Arrivals, Best Sellers, Trending, Discounts, newsletter form, expanded footer), Shop page (search, URL-synced filters, mobile drawer, sorting, pagination), Product page (color-linked gallery, color/size pickers with unavailable options disabled, size guide modal in cm, approved reviews, related products), Cloudinary responsive image helper, and store name updated to `Barbie Shop` (including `store_settings` default migration and DB row update). Verified via typecheck, lint, tests (33/33), build, and real Chrome at `360px` and `1440px`.
 - [ ] **Phase 4: Shopping**
 - [ ] **Phase 5: Management**
 - [ ] **Phase 6: Release**

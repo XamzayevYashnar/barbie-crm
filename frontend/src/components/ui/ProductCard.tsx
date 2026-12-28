@@ -2,6 +2,7 @@ import { formatPrice, type ProductCardDto } from '@bella/shared';
 import { Link } from 'react-router-dom';
 import { t } from '../../i18n';
 import { cn } from '../../lib/cn';
+import { getOptimizedImageUrl, getResponsiveImageSrcSet } from '../../lib/image';
 import { Badge } from './Badge';
 
 export interface ProductCardProps {
@@ -27,7 +28,9 @@ export function ProductCard({ product, className }: ProductCardProps) {
       <div className="relative aspect-[3/4] w-full overflow-hidden bg-light-pink/40">
         {product.imageUrl ? (
           <img
-            src={product.imageUrl}
+            src={getOptimizedImageUrl(product.imageUrl, 600)}
+            srcSet={getResponsiveImageSrcSet(product.imageUrl, [360, 600, 900])}
+            sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 25vw"
             alt={product.name}
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"

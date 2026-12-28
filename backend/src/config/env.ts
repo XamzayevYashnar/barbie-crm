@@ -42,7 +42,7 @@ const envSchema = z
       .string()
       .optional()
       .transform((v) => (v && v.trim().length > 0 ? v.trim() : undefined)),
-    EMAIL_FROM: z.string().default(`${STORE_NAME} <no-reply@bellastyle.uz>`),
+    EMAIL_FROM: z.string().default(`${STORE_NAME} <no-reply@barbieshop.uz>`),
     CLOUDINARY_CLOUD_NAME: z.string().optional(),
     CLOUDINARY_API_KEY: z.string().optional(),
     CLOUDINARY_API_SECRET: z.string().optional(),

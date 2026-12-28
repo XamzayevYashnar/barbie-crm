@@ -1,4 +1,4 @@
-export const STORE_NAME = 'Bella Style';
+export const STORE_NAME = 'Barbie Shop';
 export const TIME_ZONE = 'Asia/Tashkent';
 export const CURRENCY_CODE = 'UZS';
 export const ORDER_NUMBER_PREFIX = 'BS-';
