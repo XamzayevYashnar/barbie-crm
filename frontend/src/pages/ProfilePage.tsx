@@ -2,6 +2,8 @@ import { useState } from 'react';
 import {
   addressSchema,
   changePasswordSchema,
+  formatDateTime,
+  formatPrice,
   updateProfileSchema,
   UZBEKISTAN_REGIONS,
   type AddressDto,
@@ -9,17 +11,51 @@ import {
   type ApiSuccessResponse,
   type AuthUser,
   type ChangePasswordInput,
+  type OrderStatus,
+  type PaymentStatus,
   type UpdateProfileInput,
 } from '@bella/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MapPin, Plus, Trash2 } from 'lucide-react';
+import { ArrowRight, MapPin, Package, Plus, Trash2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
+import { Link } from 'react-router-dom';
 import type { z } from 'zod';
 import { useAuth } from '../auth/AuthContext';
-import { Badge, Button, Input, Modal, Select, Skeleton, useToast } from '../components/ui';
-import { t } from '../i18n';
+import {
+  Badge,
+  Button,
+  buttonVariants,
+  Input,
+  Modal,
+  Pagination,
+  ProductCard,
+  Select,
+  Skeleton,
+  useToast,
+  type BadgeVariant,
+} from '../components/ui';
+import { formatMessage, t } from '../i18n';
 import { api, getApiErrorMessage } from '../lib/api';
+import { getOptimizedImageUrl } from '../lib/image';
+import { fetchOrders } from '../lib/shoppingApi';
+import { useWishlist } from '../wishlist/useWishlist';
+
+const orderStatusBadge: Record<OrderStatus, BadgeVariant> = {
+  PENDING: 'warning',
+  CONFIRMED: 'pink',
+  PROCESSING: 'pink',
+  SHIPPED: 'pink',
+  DELIVERED: 'success',
+  CANCELLED: 'danger',
+};
+
+const paymentStatusBadge: Record<PaymentStatus, BadgeVariant> = {
+  UNPAID: 'neutral',
+  AWAITING_CONFIRMATION: 'warning',
+  PAID: 'success',
+  REFUNDED: 'neutral',
+};
 
 export function ProfilePage() {
   const { user, setUser } = useAuth();
@@ -27,6 +63,14 @@ export function ProfilePage() {
   const qc = useQueryClient();
   const [addressModalOpen, setAddressModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<AddressDto | null>(null);
+  const [ordersPage, setOrdersPage] = useState(1);
+
+  const wishlist = useWishlist();
+
+  const ordersQuery = useQuery({
+    queryKey: ['orders', 'list', ordersPage],
+    queryFn: () => fetchOrders(ordersPage, 5),
+  });
 
   const profileForm = useForm<UpdateProfileInput>({
     resolver: zodResolver(updateProfileSchema),
@@ -151,6 +195,101 @@ export function ProfilePage() {
             </Button>
           </div>
         </form>
+      </section>
+
+      {/* Orders */}
+      <section className="rounded-[16px] bg-surface p-6 shadow-soft border border-light-pink">
+        <h2 className="text-xl font-semibold text-dark mb-5">{t.profile.ordersTab}</h2>
+        {ordersQuery.isLoading ? (
+          <div className="space-y-3">
+            <Skeleton className="h-20 w-full" />
+            <Skeleton className="h-20 w-full" />
+          </div>
+        ) : !ordersQuery.data || ordersQuery.data.data.length === 0 ? (
+          <div className="flex flex-col items-center gap-3 py-6 text-center">
+            <Package className="h-8 w-8 text-gray-border" aria-hidden="true" />
+            <p className="text-sm text-gray-text">{t.orders.empty}</p>
+            <Link to="/shop" className={buttonVariants({ variant: 'secondary', size: 'sm' })}>
+              {t.cart.goToShop}
+            </Link>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {ordersQuery.data.data.map((order) => (
+              <Link
+                key={order.id}
+                to={`/orders/${order.id}`}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-light-pink bg-cream/50 p-4 hover:border-soft-pink transition-colors"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="h-14 w-11 shrink-0 overflow-hidden rounded-[8px] bg-light-pink/40">
+                    {order.previewImageUrl ? (
+                      <img
+                        src={getOptimizedImageUrl(order.previewImageUrl, 120)}
+                        alt={order.orderNumber}
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : null}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-dark">{order.orderNumber}</p>
+                    <p className="text-xs text-gray-text">
+                      {formatDateTime(order.createdAt)} •{' '}
+                      {formatMessage(t.orders.itemsCount, { count: order.itemsCount })}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant={orderStatusBadge[order.status]}>
+                    {t.orders.statusLabels[order.status]}
+                  </Badge>
+                  <Badge variant={paymentStatusBadge[order.paymentStatus]}>
+                    {t.orders.paymentStatusLabels[order.paymentStatus]}
+                  </Badge>
+                  <span className="text-sm font-semibold text-dark tabular-nums">
+                    {formatPrice(order.total)}
+                  </span>
+                  <ArrowRight className="h-4 w-4 text-gray-border" aria-hidden="true" />
+                </div>
+              </Link>
+            ))}
+
+            {ordersQuery.data.meta && (ordersQuery.data.meta.total ?? 0) > 5 && (
+              <div className="pt-2">
+                <Pagination
+                  page={ordersPage}
+                  totalPages={Math.max(1, Math.ceil((ordersQuery.data.meta.total ?? 0) / 5))}
+                  onPageChange={setOrdersPage}
+                />
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* Wishlist preview */}
+      <section className="rounded-[16px] bg-surface p-6 shadow-soft border border-light-pink">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <h2 className="text-xl font-semibold text-dark">{t.profile.wishlistTab}</h2>
+          <Link to="/wishlist" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+            {t.home.viewAll}
+          </Link>
+        </div>
+        {wishlist.isLoading ? (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <Skeleton className="aspect-[3/4] w-full rounded-[16px]" />
+            <Skeleton className="aspect-[3/4] w-full rounded-[16px]" />
+          </div>
+        ) : wishlist.items.length === 0 ? (
+          <p className="text-sm text-gray-text py-2">{t.wishlist.emptyTitle}</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {wishlist.items.slice(0, 4).map((w) => (
+              <ProductCard key={w.id} product={w.product} />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Addresses */}

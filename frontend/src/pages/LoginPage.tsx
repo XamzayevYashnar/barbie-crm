@@ -15,7 +15,9 @@ export function LoginPage() {
   const toast = useToast();
   const [serverError, setServerError] = useState<string | null>(null);
 
-  const from = (location.state as { from?: string } | null)?.from ?? '/profile';
+  const rawNext = new URLSearchParams(location.search).get('next');
+  const safeNext = rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : null;
+  const from = safeNext ?? (location.state as { from?: string } | null)?.from ?? '/profile';
 
   const {
     register,

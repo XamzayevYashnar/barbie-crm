@@ -1,24 +1,31 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { formatPrice } from '@bella/shared';
-import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ChevronRight, Ruler, Star, Truck } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft, ChevronRight, Heart, Minus, Plus, Ruler, ShoppingBag, Star, Truck } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
+import { useCart } from '../cart/CartContext';
 import {
   Badge,
+  Button,
   buttonVariants,
   Modal,
   Pagination,
   ProductCard,
   Skeleton,
+  useToast,
 } from '../components/ui';
 import { formatMessage, t } from '../i18n';
+import { getApiErrorMessage } from '../lib/api';
 import { cn } from '../lib/cn';
 import { getOptimizedImageUrl, getResponsiveImageSrcSet } from '../lib/image';
+import { createProductReviewApi } from '../lib/shoppingApi';
 import {
   fetchPublicProductBySlug,
   fetchPublicProductReviews,
   fetchPublicSettings,
 } from '../lib/storefrontApi';
+import { useWishlist } from '../wishlist/useWishlist';
 
 function StarRow({ rating }: { rating: number }) {
   return (
@@ -39,6 +46,13 @@ function StarRow({ rating }: { rating: number }) {
 
 export function ProductPage() {
   const { slug = '' } = useParams<{ slug: string }>();
+  const { user } = useAuth();
+  const { addItem } = useCart();
+  const { isWishlisted, toggleWishlist, isToggling } = useWishlist();
+  const toast = useToast();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+
   const [selection, setSelection] = useState<{
     slug: string;
     color: string;
@@ -47,6 +61,12 @@ export function ProductPage() {
     reviewsPage: number;
   }>({ slug, color: '', size: '', imageIndex: 0, reviewsPage: 1 });
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const [quantity, setQuantity] = useState(1);
+  const [addingToCart, setAddingToCart] = useState(false);
+
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewSubmitted, setReviewSubmitted] = useState(false);
 
   const currentSelection =
     selection.slug === slug
@@ -195,6 +215,61 @@ export function ProductPage() {
       ) ?? null
     );
   }, [product, selectedColor, selectedSize]);
+
+  const reviewMutation = useMutation({
+    mutationFn: () =>
+      createProductReviewApi(product!.id, {
+        rating: reviewRating,
+        comment: reviewComment.trim(),
+      }),
+    onSuccess: () => {
+      setReviewComment('');
+      setReviewSubmitted(true);
+      toast.success(t.product.reviewSubmitted);
+      void qc.invalidateQueries({ queryKey: ['public-product-reviews', product?.id] });
+    },
+    onError: (err) => {
+      toast.error(getApiErrorMessage(err, t.common.unexpectedError));
+    },
+  });
+
+  const handleReviewSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!product || reviewComment.trim().length < 5) {
+      toast.error("Fikr kamida 5 ta belgidan iborat bo'lishi kerak");
+      return;
+    }
+    reviewMutation.mutate();
+  };
+
+  const handleAddToCart = async () => {
+    if (!selectedVariant || selectedVariant.stock <= 0) return;
+    setAddingToCart(true);
+    try {
+      const safeQty = Math.min(quantity, selectedVariant.stock);
+      await addItem(selectedVariant.id, safeQty, selectedVariant.stock);
+      toast.success(t.product.addedToCart);
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, t.common.unexpectedError));
+    } finally {
+      setAddingToCart(false);
+    }
+  };
+
+  const handleToggleWishlist = async () => {
+    if (!product) return;
+    if (!user) {
+      toast.info(t.product.loginForWishlist);
+      navigate('/login');
+      return;
+    }
+    try {
+      const added = await toggleWishlist(product.id);
+      toast.success(added ? t.product.addedToWishlist : t.product.removedFromWishlist);
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, t.common.unexpectedError));
+    }
+  };
 
   if (isLoading) {
     return (
@@ -439,6 +514,71 @@ export function ProductPage() {
             </div>
           )}
 
+          {/* Quantity & Actions */}
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="inline-flex h-11 items-center rounded-[12px] border border-gray-border/50 bg-surface">
+                <button
+                  type="button"
+                  aria-label="Kamaytirish"
+                  disabled={!selectedVariant || quantity <= 1}
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  className="flex h-full w-10 items-center justify-center text-dark hover:bg-cream rounded-l-[12px] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <Minus className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <span className="min-w-[36px] text-center text-sm font-medium text-dark tabular-nums">
+                  {selectedVariant ? Math.min(quantity, Math.max(1, selectedVariant.stock)) : quantity}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Oshirish"
+                  disabled={!selectedVariant || quantity >= selectedVariant.stock}
+                  onClick={() =>
+                    setQuantity((q) =>
+                      selectedVariant ? Math.min(selectedVariant.stock, q + 1) : q + 1,
+                    )
+                  }
+                  className="flex h-full w-10 items-center justify-center text-dark hover:bg-cream rounded-r-[12px] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <Button
+                size="lg"
+                className="flex-1 min-w-[180px]"
+                isLoading={addingToCart}
+                disabled={!selectedVariant || selectedVariant.stock <= 0}
+                onClick={handleAddToCart}
+              >
+                <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                {t.product.addToCart}
+              </Button>
+
+              <Button
+                variant="outline"
+                size="lg"
+                aria-label={
+                  isWishlisted(product.id)
+                    ? t.product.removeFromWishlist
+                    : t.product.addToWishlist
+                }
+                disabled={isToggling}
+                onClick={handleToggleWishlist}
+                className="px-3.5"
+              >
+                <Heart
+                  className={cn(
+                    'h-5 w-5',
+                    isWishlisted(product.id) ? 'fill-dark text-dark' : 'text-dark',
+                  )}
+                  aria-hidden="true"
+                />
+              </Button>
+            </div>
+          </div>
+
           {/* Stock & SKU */}
           <div className="rounded-[14px] border border-light-pink bg-surface p-4 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -542,6 +682,70 @@ export function ProductPage() {
                   onPageChange={setReviewsPage}
                 />
               </div>
+            )}
+          </div>
+        )}
+
+        {/* Write a review (CUSTOMER only, backend verifies delivered order) */}
+        {user?.role === 'CUSTOMER' && (
+          <div className="mt-6 rounded-[16px] border border-light-pink bg-surface p-5 shadow-soft">
+            <h3 className="font-sans text-base font-semibold text-dark mb-3">
+              {t.product.writeReviewTitle}
+            </h3>
+            {reviewSubmitted ? (
+              <p className="rounded-[12px] bg-success-bg p-3.5 text-sm text-success">
+                {t.product.reviewSubmitted}
+              </p>
+            ) : (
+              <form onSubmit={handleReviewSubmit} className="space-y-3">
+                <div>
+                  <span className="block text-xs font-medium text-gray-text mb-1.5">
+                    {t.product.ratingLabel}
+                  </span>
+                  <div className="flex items-center gap-1">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => setReviewRating(star)}
+                        aria-label={`${star} yulduz`}
+                        className="p-1 cursor-pointer"
+                      >
+                        <Star
+                          className={cn(
+                            'h-5 w-5',
+                            star <= reviewRating
+                              ? 'fill-dark text-dark'
+                              : 'text-gray-border/50',
+                          )}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="review-comment" className="block text-xs font-medium text-gray-text mb-1.5">
+                    {t.product.commentLabel}
+                  </label>
+                  <textarea
+                    id="review-comment"
+                    rows={3}
+                    value={reviewComment}
+                    onChange={(e) => setReviewComment(e.target.value)}
+                    placeholder={t.product.commentPlaceholder}
+                    className="w-full rounded-[12px] border border-gray-border/50 bg-surface px-3.5 py-2.5 text-sm text-dark placeholder:text-gray-text/70 focus:border-dark focus:outline-none"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs text-gray-text">{t.product.reviewRequiresDelivery}</span>
+                  <Button type="submit" size="sm" isLoading={reviewMutation.isPending}>
+                    {t.product.submitReview}
+                  </Button>
+                </div>
+              </form>
             )}
           </div>
         )}

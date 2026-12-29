@@ -1,9 +1,13 @@
 import { formatPrice, type ProductCardDto } from '@bella/shared';
+import { Heart } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../auth/AuthContext';
 import { t } from '../../i18n';
 import { cn } from '../../lib/cn';
 import { getOptimizedImageUrl, getResponsiveImageSrcSet } from '../../lib/image';
+import { useWishlist } from '../../wishlist/useWishlist';
 import { Badge } from './Badge';
+import { useToast } from './Toast';
 
 export interface ProductCardProps {
   product: ProductCardDto;
@@ -11,10 +15,30 @@ export interface ProductCardProps {
 }
 
 export function ProductCard({ product, className }: ProductCardProps) {
+  const { user } = useAuth();
+  const { isWishlisted, toggleWishlist } = useWishlist();
+  const toast = useToast();
+  const saved = isWishlisted(product.id);
+
   const hasDiscount = product.discountPrice !== null && product.discountPrice < product.price;
   const discountPercent = hasDiscount
     ? Math.round(((product.price - (product.discountPrice ?? 0)) / product.price) * 100)
     : 0;
+
+  const handleWishlistClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!user) {
+      toast.info(t.product.loginForWishlist);
+      return;
+    }
+    try {
+      const added = await toggleWishlist(product.id);
+      toast.success(added ? t.product.addedToWishlist : t.product.removedFromWishlist);
+    } catch {
+      toast.error(t.common.unexpectedError);
+    }
+  };
 
   return (
     <Link
@@ -45,6 +69,19 @@ export function ProductCard({ product, className }: ProductCardProps) {
           {product.badge && <Badge variant="pink">{product.badge}</Badge>}
           {!product.inStock && <Badge variant="neutral">{t.common.outOfStock}</Badge>}
         </div>
+        {user && (
+          <button
+            type="button"
+            onClick={handleWishlistClick}
+            aria-label={saved ? t.product.removeFromWishlist : t.product.addToWishlist}
+            className="absolute top-2.5 right-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-surface/90 text-dark shadow-soft hover:bg-surface transition-colors cursor-pointer"
+          >
+            <Heart
+              className={cn('h-4 w-4', saved ? 'fill-dark text-dark' : 'text-dark')}
+              aria-hidden="true"
+            />
+          </button>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-1.5 p-3.5">

@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from 'react';
-import { LogOut, Menu, Search, ShieldCheck, User } from 'lucide-react';
+import { Heart, LogOut, Menu, Search, ShieldCheck, ShoppingBag, User } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
+import { useCart } from '../../cart/CartContext';
 import { t } from '../../i18n';
 import { cn } from '../../lib/cn';
 import { Button, buttonVariants, Drawer, useToast } from '../ui';
 
 export function Header() {
   const { user, isAdmin, logout } = useAuth();
+  const { totalQuantity } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const navigate = useNavigate();
@@ -89,12 +91,31 @@ export function Header() {
           />
         </form>
 
-        <div className="hidden md:flex items-center gap-2 shrink-0">
+        <div className="hidden md:flex items-center gap-1.5 shrink-0">
+          <Link
+            to={user ? '/wishlist' : '/login'}
+            aria-label={t.nav.wishlist}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[10px] text-dark hover:bg-light-pink/70 transition-colors"
+          >
+            <Heart className="h-4.5 w-4.5" aria-hidden="true" />
+          </Link>
+          <Link
+            to="/cart"
+            aria-label={t.nav.cart}
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-[10px] text-dark hover:bg-light-pink/70 transition-colors"
+          >
+            <ShoppingBag className="h-4.5 w-4.5" aria-hidden="true" />
+            {totalQuantity > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-dark px-1 text-[10px] font-semibold text-surface tabular-nums">
+                {totalQuantity > 99 ? '99+' : totalQuantity}
+              </span>
+            )}
+          </Link>
           {user ? (
             <>
               <Link to="/profile" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
                 <User className="h-4 w-4" aria-hidden="true" />
-                <span className="max-w-[120px] truncate">{user.fullName}</span>
+                <span className="max-w-[110px] truncate">{user.fullName}</span>
               </Link>
               <Button variant="outline" size="sm" onClick={handleLogout}>
                 <LogOut className="h-4 w-4" aria-hidden="true" />
@@ -114,13 +135,25 @@ export function Header() {
         </div>
 
         {/* Mobile actions */}
-        <div className="flex md:hidden items-center gap-1 shrink-0">
+        <div className="flex md:hidden items-center gap-0.5 shrink-0">
           <Link
             to="/shop"
             aria-label={t.shop.searchPlaceholder}
             className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] text-dark hover:bg-light-pink transition-colors"
           >
             <Search className="h-5 w-5" aria-hidden="true" />
+          </Link>
+          <Link
+            to="/cart"
+            aria-label={t.nav.cart}
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-[10px] text-dark hover:bg-light-pink transition-colors"
+          >
+            <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+            {totalQuantity > 0 && (
+              <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-dark px-1 text-[10px] font-semibold text-surface tabular-nums">
+                {totalQuantity > 99 ? '99+' : totalQuantity}
+              </span>
+            )}
           </Link>
           <button
             type="button"
@@ -165,6 +198,31 @@ export function Header() {
           >
             {t.nav.shop}
           </Link>
+          <Link
+            to="/cart"
+            onClick={() => setMenuOpen(false)}
+            className="flex items-center justify-between rounded-[12px] px-3.5 py-2.5 text-sm font-medium text-dark hover:bg-light-pink/70"
+          >
+            <span className="flex items-center gap-2">
+              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+              {t.nav.cart}
+            </span>
+            {totalQuantity > 0 && (
+              <span className="rounded-full bg-dark px-2 py-0.5 text-xs font-semibold text-surface tabular-nums">
+                {totalQuantity}
+              </span>
+            )}
+          </Link>
+          {user && (
+            <Link
+              to="/wishlist"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center gap-2 rounded-[12px] px-3.5 py-2.5 text-sm font-medium text-dark hover:bg-light-pink/70"
+            >
+              <Heart className="h-4 w-4" aria-hidden="true" />
+              {t.nav.wishlist}
+            </Link>
+          )}
 
           {user ? (
             <>
