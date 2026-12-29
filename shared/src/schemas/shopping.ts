@@ -261,6 +261,7 @@ export interface OrderDetailDto {
   customerNote: string | null;
   hasReceipt: boolean;
   receiptNote: string | null;
+  receiptRejectionReason: string | null;
   canCancel: boolean;
   canUploadReceipt: boolean;
   bankTransferDetails: BankTransferDetailsDto | null;

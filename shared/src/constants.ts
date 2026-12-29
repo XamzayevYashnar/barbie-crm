@@ -44,6 +44,22 @@ export const ALLOWED_ORDER_TRANSITIONS: Record<OrderStatus, readonly OrderStatus
   CANCELLED: [],
 };
 
+export const ALLOWED_PAYMENT_TRANSITIONS: Record<PaymentStatus, readonly PaymentStatus[]> = {
+  UNPAID: ['AWAITING_CONFIRMATION', 'PAID'],
+  AWAITING_CONFIRMATION: ['PAID', 'UNPAID'],
+  PAID: ['REFUNDED'],
+  REFUNDED: [],
+};
+
+export const STOCK_MOVEMENT_TYPES = [
+  'ORDER_PLACED',
+  'ORDER_CANCELLED',
+  'MANUAL_ADJUSTMENT',
+  'RESTOCK',
+  'INITIAL',
+] as const;
+export type StockMovementType = (typeof STOCK_MOVEMENT_TYPES)[number];
+
 export const UZBEKISTAN_REGIONS = [
   'Toshkent shahri',
   'Toshkent viloyati',

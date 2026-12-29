@@ -327,9 +327,10 @@ model Order {
   city            String        @db.VarChar(100)
   street          String        @db.VarChar(255)
   customerNote    String?       @map("customer_note") @db.Text
-  receiptUrl      String?       @map("receipt_url") @db.VarChar(500)
-  receiptPublicId String?       @map("receipt_public_id") @db.VarChar(255)
-  receiptNote     String?       @map("receipt_note") @db.VarChar(500)
+  receiptUrl             String?       @map("receipt_url") @db.VarChar(500)
+  receiptPublicId        String?       @map("receipt_public_id") @db.VarChar(255)
+  receiptNote            String?       @map("receipt_note") @db.VarChar(500)
+  receiptRejectionReason String?       @map("receipt_rejection_reason") @db.VarChar(500)
   idempotencyKey  String?       @map("idempotency_key") @db.VarChar(128)
   idempotencyHash String?       @map("idempotency_hash") @db.VarChar(64)
   stockRestored   Boolean       @default(false) @map("stock_restored")

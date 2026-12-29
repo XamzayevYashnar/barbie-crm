@@ -6,5 +6,6 @@ export * from './schemas/me.js';
 export * from './schemas/catalog.js';
 export * from './schemas/storefront.js';
 export * from './schemas/shopping.js';
+export * from './schemas/admin.js';
 export * from './schemas/api.js';
 export * from './types/index.js';
